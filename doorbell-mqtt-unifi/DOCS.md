@@ -74,7 +74,7 @@ The Home Assistant **Configuration** tab is the **sole source of truth** for app
 Toggle **Show unused optional configuration options** in the Configuration tab to adjust:
 
 - **SSH overrides:** `doorbell_port` (default `22`), `doorbell_username` (default `ubnt`)
-- **Manual MQTT broker:** `mqtt_host` (max 39 characters in `v0.3.0`), `mqtt_port` (default `1883`), `mqtt_username`, `mqtt_password`
+- **Manual MQTT broker:** `mqtt_host` (max 39 characters in `v0.3.x`), `mqtt_port` (default `1883`), `mqtt_username`, `mqtt_password`
 - **MQTT namespacing & protocol:** `mqtt_prefix` (default `chrishansentech`), `mqtt_client_id`, `mqtt_qos` (`0`–`2`, default `1`), `mqtt_keepalive` (`5`–`3600`, default `30`), `mqtt_clean_session` (`true`), `mqtt_retained_online` (`true`)
 - **MQTT TLS / mTLS:** `mqtt_tls_enabled`, `mqtt_cafile`, `mqtt_certfile`, `mqtt_keyfile`, `mqtt_keypass`
 
@@ -215,7 +215,7 @@ Open the **Configuration** tab, populate both **Doorbell Host** and **UniFi Prot
 The Mosquitto broker App is not installed or not running. Either install and start the official **Mosquitto broker** App, or disable **Automatic MQTT Broker Discovery** and enter your external broker's `mqtt_host`, `mqtt_port`, `mqtt_username`, and `mqtt_password`.
 
 ### "MQTT host ... exceeding the 39-character limit"
-`doorbell-mqtt-unifi` `v0.3.0` limits `mqtt.host` to 39 characters. Use the broker's IP address or a shorter local hostname (for example `core-mosquitto` or `192.168.1.10`).
+`doorbell-mqtt-unifi` `v0.3.x` limits `mqtt.host` to 39 characters. Use the broker's IP address or a shorter local hostname (for example `core-mosquitto` or `192.168.1.10`).
 
 ### MQTT TLS connection fails with certificate verification errors
 When using a self-signed or private CA, copy the CA certificate to `/ssl/ca.crt` or `/addon_configs/<slug>/certs/ca.crt`, set `mqtt_cafile` to `/ssl/ca.crt` or `/config/certs/ca.crt`, save, and restart.

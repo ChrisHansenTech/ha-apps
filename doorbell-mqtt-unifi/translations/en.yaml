@@ -16,7 +16,7 @@ configuration:
     description: "Automatically discover the Mosquitto MQTT broker via Home Assistant Supervisor. Disable to configure an external MQTT broker manually."
   mqtt_host:
     name: "MQTT Broker Host"
-    description: "Manual MQTT broker hostname or IP address (maximum 39 characters in v0.3.0). Leave empty when using automatic MQTT discovery."
+    description: "Manual MQTT broker hostname or IP address (maximum 39 characters in v0.3.x). Leave empty when using automatic MQTT discovery."
   mqtt_port:
     name: "MQTT Broker Port"
     description: "Optional manual MQTT broker TCP port (default: 1883, or 8883 for TLS)."
