@@ -39,6 +39,15 @@ When a new release is tagged in a source repository (such as `ChrisHansenTech/do
 2. After verifying both `linux/amd64` and `linux/arm64` manifests exist on GHCR, the source workflow sends a `repository_dispatch` event to this repository.
 3. [`.github/workflows/sync-release.yml`](.github/workflows/sync-release.yml) verifies the published GHCR manifest, updates the App's `config.yaml` version and `CHANGELOG.md`, validates all manifests via [`scripts/validate_apps.py`](scripts/validate_apps.py), and opens a pull request against `main`.
 
+## Release Candidate Testing (`#testing` Branch)
+
+This repository preserves a dedicated **`testing`** branch so release candidates can be installed and upgraded in a Home Assistant lab environment without affecting users subscribed to the stable `main` branch:
+
+1. **Publish a multi-arch RC image** in the source repository (for example, `Actions → Home Assistant App Image → Run workflow` with `app_version=0.3.1`, `ha_version=0.3.2-rc.1`, `sync_ha_apps=false`).
+2. **Update the `testing` branch** in this repository (`doorbell-mqtt-unifi/config.yaml` `version` and `CHANGELOG.md`), validate with `python3 scripts/validate_apps.py`, and push to `origin testing` — leaving `main` completely untouched.
+3. **Install or update in a lab Home Assistant instance** using `https://github.com/ChrisHansenTech/ha-apps#testing`. Subsequent RC bumps pushed to `testing` appear through Home Assistant's normal App Store update flow (**Settings → Apps → App Store → ⋮ → Check for updates**).
+4. Once validated, publish the official release tag in the source repository and merge the synchronized release PR into `main`.
+
 ## License
 
 MIT License — see [LICENSE](LICENSE).

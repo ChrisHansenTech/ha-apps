@@ -134,15 +134,19 @@ Startup initialization creates missing `profiles/`, `sounds/`, and `state/` fold
 
 ## Managing Profiles & Example Assets
 
-### Option 1: Capture Your Current Doorbell Assets
+### Recommended Profile Creation Workflow (No Manual JSON or Docker Commands)
 
-1. Configure an animation or sound in the UniFi Protect app.
-2. In Home Assistant, press the **Asset Download** button on the Doorbell MQTT UniFi device.
-3. The App downloads the active animation and sound into `profiles/downloads/<YYYYMMDD_HHMMSS>/` with a ready-to-use `profile.json`.
-4. Move/rename that folder to `profiles/<your_profile_name>/`.
-5. Add `{ name: "My Profile", directory: "your_profile_name" }` under **Profile Presets** in the App Configuration tab, save, and restart the App.
+The easiest way to create profiles does **not** require manually writing `profile.json`, converting animation/audio assets, or running Docker commands:
 
-### Option 2: Install Example or Custom Profiles
+1. Configure your desired welcome animation and ring sound using the official **UniFi Protect** application.
+2. Press the **Download Assets** entity on the Doorbell MQTT UniFi device in Home Assistant.
+3. Access the downloaded profile under `/addon_configs/<slug>/profiles/downloads/<YYYYMMDD_HHMMSS>/` using **Samba Share**, **Studio Code Server**, or another compatible file management App.
+4. Move and rename the downloaded profile directory into your desired location under `profiles/` (for example, `profiles/christmas`).
+5. Open the Doorbell MQTT UniFi **Configuration** tab and add the profile's display name and directory name under **Profile Presets**.
+6. Click **Save** and restart the App when prompted.
+7. Select the profile using the discovered Home Assistant **Presets** MQTT entity.
+
+### Option 2: Install Custom or Example Profiles Manually
 
 1. Create a folder under `profiles/` (for example, `profiles/christmas/`).
 2. Add a valid `profile.json` (`schemaVersion: 1`), a 240×240 sprite-sheet `.png`, and/or a `.ogg`/`.wav` ring sound (see the [Profiles Guide](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi/blob/main/docs/profiles.md) and example profiles in the [main repository](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi)).
@@ -183,7 +187,7 @@ You can migrate from standalone Docker while keeping your existing Home Assistan
    - Standalone `/sounds/*` → `/addon_configs/<slug>/sounds/`
    - Standalone `/config/state/last_applied.json` → `/addon_configs/<slug>/state/last_applied.json`
    - *(Optional)* Standalone `/config/certs/*` → `/addon_configs/<slug>/certs/`
-5. **Enter your settings** in the Home Assistant App **Configuration** tab — importantly using the **exact same `device_instance` and `mqtt_prefix`** as your standalone container.
+5. **Enter your settings** in the Home Assistant App **Configuration** tab — importantly using the **exact same `device_instance` and `mqtt_prefix`** (connected to the same MQTT broker) as your standalone container so Home Assistant automatically reuses your existing MQTT device, entities, history, dashboards, and automations without changes.
    - If you used `defaultAssets.directory: "/profiles/default-assets"` in standalone Docker, set `default_assets.directory` to `"default-assets"` (which resolves to `/config/profiles/default-assets`).
 6. **Start the App** and verify in **Settings → Devices & Services → MQTT** that your existing device comes back online without creating duplicates.
 7. Once verified, you can remove the old standalone Docker container.
@@ -221,9 +225,9 @@ The Mosquitto broker App is not installed or not running. Either install and sta
 When using a self-signed or private CA, copy the CA certificate to `/ssl/ca.crt` or `/addon_configs/<slug>/certs/ca.crt`, set `mqtt_cafile` to `/ssl/ca.crt` or `/config/certs/ca.crt`, save, and restart.
 
 ### SSH connection timeout or authentication failed (`ERROR_SSH_CONNECTION_FAILED` / `ERROR_SSH_CONNECTION_TIMEOUT`)
-- Confirm the doorbell IP address is reachable from the Home Assistant host on port `22`.
+- Confirm the doorbell IP address is reachable from the Home Assistant host on **TCP port 22**.
 - Verify SSH is enabled on the doorbell and your UniFi Protect Recovery Code has no stray spaces.
-- Check firewall rules if Home Assistant and UniFi Protect cameras are on different VLANs.
+- Check inter-VLAN firewall rules if Home Assistant and UniFi Protect cameras are on different VLANs — silently dropped TCP packets time out after **10 seconds** and report `ERROR_SSH_CONNECTION_TIMEOUT` (`3003`).
 
 ### Cannot see `/addon_configs/<slug>` over Samba
 Open the **Samba Share** App configuration and confirm `addon_configs` is listed under `enabled_shares`, then restart Samba Share.
