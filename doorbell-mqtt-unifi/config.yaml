@@ -1,0 +1,88 @@
+name: "Doorbell MQTT UniFi"
+version: "0.3.0"
+slug: "doorbell_mqtt_unifi"
+description: "Local-only MQTT bridge for UniFi Protect G4 Doorbell Pro animations, sounds, and ad-hoc SFX"
+url: "https://github.com/ChrisHansenTech/doorbell-mqtt-unifi"
+arch:
+  - amd64
+  - aarch64
+image: "ghcr.io/chrishansentech/doorbell-mqtt-unifi-ha"
+startup: application
+boot: auto
+init: true
+hassio_api: true
+services:
+  - mqtt:want
+map:
+  - type: app_config
+    read_only: false
+  - type: media
+    read_only: true
+  - type: ssl
+    read_only: true
+options:
+  doorbell_host: ""
+  unifi_recovery_code: ""
+  mqtt_auto_discover: true
+  device_instance: "default"
+  apply_method: "ipc"
+  log_level: "info"
+  presets: []
+  sfx_default_volume: 100
+  sfx_presets: []
+  default_assets:
+    enabled: false
+    directory: "default-assets"
+    welcome_enabled: false
+    welcome_file: ""
+    welcome_count: 1
+    welcome_duration_ms: 3000
+    welcome_loop: false
+    ring_button_enabled: false
+    ring_button_file: ""
+    ring_button_repeat_times: 1
+    ring_button_volume: 100
+schema:
+  doorbell_host: "str"
+  unifi_recovery_code: "password"
+  doorbell_port: "port?"
+  doorbell_username: "str?"
+  mqtt_auto_discover: "bool"
+  mqtt_host: "str?"
+  mqtt_port: "port?"
+  mqtt_username: "str?"
+  mqtt_password: "password?"
+  mqtt_prefix: "str?"
+  device_instance: "str"
+  mqtt_client_id: "str?"
+  mqtt_qos: "int(0,2)?"
+  mqtt_keepalive: "int(5,3600)?"
+  mqtt_clean_session: "bool?"
+  mqtt_retained_online: "bool?"
+  mqtt_tls_enabled: "bool?"
+  mqtt_cafile: "str?"
+  mqtt_certfile: "str?"
+  mqtt_keyfile: "str?"
+  mqtt_keypass: "password?"
+  apply_method: "list(ipc|legacy)"
+  log_level: "list(debug|info|warn|error)"
+  presets:
+    - name: "str"
+      directory: "str"
+  sfx_default_volume: "int(0,100)"
+  sfx_presets:
+    - name: "str"
+      file: "str"
+      volume: "int(0,100)?"
+  default_assets:
+    enabled: "bool"
+    directory: "str?"
+    welcome_enabled: "bool"
+    welcome_file: "str?"
+    welcome_count: "int(1,)?"
+    welcome_duration_ms: "int(1,)?"
+    welcome_loop: "bool?"
+    ring_button_enabled: "bool"
+    ring_button_file: "str?"
+    ring_button_repeat_times: "int(1,)?"
+    ring_button_volume: "int(1,100)?"
