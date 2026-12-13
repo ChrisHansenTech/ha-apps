@@ -1,0 +1,133 @@
+configuration:
+  doorbell_host:
+    name: "Doorbell Host"
+    description: "IP address or hostname of your UniFi Protect G4 Doorbell Pro."
+  unifi_recovery_code:
+    name: "UniFi Protect Recovery Code"
+    description: "SSH password (Recovery Code from UniFi Protect Settings -> System -> Advanced) for connecting to the doorbell."
+  doorbell_port:
+    name: "Doorbell SSH Port"
+    description: "Optional SSH port on the doorbell (default: 22)."
+  doorbell_username:
+    name: "Doorbell SSH Username"
+    description: "Optional SSH username on the doorbell (default: ubnt)."
+  mqtt_auto_discover:
+    name: "Automatic MQTT Broker Discovery"
+    description: "Automatically discover the Mosquitto MQTT broker via Home Assistant Supervisor. Disable to configure an external MQTT broker manually."
+  mqtt_host:
+    name: "MQTT Broker Host"
+    description: "Manual MQTT broker hostname or IP address (maximum 39 characters in v0.3.x). Leave empty when using automatic MQTT discovery."
+  mqtt_port:
+    name: "MQTT Broker Port"
+    description: "Optional manual MQTT broker TCP port (default: 1883, or 8883 for TLS)."
+  mqtt_username:
+    name: "MQTT Username"
+    description: "Optional username for manual MQTT broker authentication."
+  mqtt_password:
+    name: "MQTT Password"
+    description: "Optional password for manual MQTT broker authentication."
+  mqtt_prefix:
+    name: "MQTT Topic Prefix"
+    description: "Optional base MQTT topic prefix (default: chrishansentech). Preserve your existing value when migrating from standalone Docker."
+  device_instance:
+    name: "Device Identifier (Instance)"
+    description: "Logical identifier used for MQTT topics, Home Assistant device naming, and entity unique IDs (default: default). Changing this later creates a new device in Home Assistant."
+  mqtt_client_id:
+    name: "MQTT Client ID"
+    description: "Optional override for the MQTT client identifier."
+  mqtt_qos:
+    name: "MQTT QoS"
+    description: "Optional MQTT Quality of Service level (0, 1, or 2; default: 1)."
+  mqtt_keepalive:
+    name: "MQTT Keepalive (seconds)"
+    description: "Optional MQTT keepalive interval in seconds (default: 30)."
+  mqtt_clean_session:
+    name: "MQTT Clean Session"
+    description: "Optional MQTT clean session flag (default: true)."
+  mqtt_retained_online:
+    name: "Retain Availability Messages"
+    description: "Optional flag to retain online/availability messages on the broker (default: true)."
+  mqtt_tls_enabled:
+    name: "Enable MQTT TLS"
+    description: "Optional flag to enable TLS (ssl://) for the MQTT connection. When using automatic MQTT discovery, this follows the broker's advertised SSL setting unless overridden."
+  mqtt_cafile:
+    name: "MQTT CA Certificate Path"
+    description: "Optional path to a CA certificate file inside the container (e.g. /ssl/ca.crt or /config/certs/ca.crt). Defaults to the system CA bundle when TLS is enabled."
+  mqtt_certfile:
+    name: "MQTT Client Certificate Path"
+    description: "Optional client certificate path for mutual TLS (mTLS), e.g. /ssl/client.crt."
+  mqtt_keyfile:
+    name: "MQTT Client Private Key Path"
+    description: "Optional client private key path for mutual TLS (mTLS), e.g. /ssl/client.key."
+  mqtt_keypass:
+    name: "MQTT Private Key Passphrase"
+    description: "Optional passphrase to decrypt the MQTT client private key."
+  apply_method:
+    name: "Apply Method"
+    description: "IPC (recommended, <2s in-memory update, supports profile validation) or legacy (~30s config patch + process restart)."
+  log_level:
+    name: "Log Level"
+    description: "Minimum verbosity written to the App log viewer."
+  presets:
+    name: "Profile Presets"
+    description: "Named profiles selectable in Home Assistant. Each directory must exist under the App's profiles folder."
+    fields:
+      name:
+        name: "Preset Name"
+        description: "Display name shown in the Home Assistant Presets selector (must be unique)."
+      directory:
+        name: "Profile Directory"
+        description: "Folder name inside the App's profiles directory containing profile.json and media assets."
+  sfx_default_volume:
+    name: "Default SFX Volume"
+    description: "Global fallback volume (0-100) for ad-hoc sound effects when a preset omits a volume."
+  sfx_presets:
+    name: "Ad-Hoc SFX Presets"
+    description: "Named sound effects (.ogg or .wav) placed in the App's sounds folder for immediate doorbell playback."
+    fields:
+      name:
+        name: "SFX Name"
+        description: "Display name shown in the Home Assistant SFX Presets selector."
+      file:
+        name: "Sound Filename"
+        description: "Filename (.ogg or .wav) inside the App's sounds directory."
+      volume:
+        name: "Volume Override"
+        description: "Optional playback volume (0-100). Omit or set to 0 to use Default SFX Volume."
+  default_assets:
+    name: "Default / Fallback Assets"
+    description: "Optional everyday fallback animation and ring sound used when a profile omits an asset, plus a virtual 'Default' Home Assistant preset."
+    fields:
+      enabled:
+        name: "Enable Default Assets"
+        description: "Globally enable default asset fallback and the virtual 'Default' preset."
+      directory:
+        name: "Default Assets Directory"
+        description: "Subdirectory inside profiles (default: default-assets) or absolute container path containing default asset files."
+      welcome_enabled:
+        name: "Enable Default Welcome Animation"
+        description: "Use a shared fallback PNG welcome animation."
+      welcome_file:
+        name: "Default Welcome PNG File"
+        description: "Filename of the default .png sprite sheet inside the default assets directory."
+      welcome_count:
+        name: "Welcome Frame Count"
+        description: "Number of frames encoded in the default welcome PNG sprite sheet."
+      welcome_duration_ms:
+        name: "Welcome Duration (ms)"
+        description: "Total animation playback duration in milliseconds."
+      welcome_loop:
+        name: "Loop Welcome Animation"
+        description: "Continuously loop the default welcome animation."
+      ring_button_enabled:
+        name: "Enable Default Ring Sound"
+        description: "Use a shared fallback .ogg or .wav ring button sound."
+      ring_button_file:
+        name: "Default Ring Sound File"
+        description: "Filename of the default .ogg or .wav audio file inside the default assets directory."
+      ring_button_repeat_times:
+        name: "Ring Sound Repeat Count"
+        description: "Number of times the default ring sound repeats when pressed."
+      ring_button_volume:
+        name: "Ring Sound Volume"
+        description: "Playback volume (1-100) for the default ring sound."

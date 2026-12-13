@@ -1,0 +1,179 @@
+name: Sync App Release
+
+on:
+  repository_dispatch:
+    types:
+      - doorbell-mqtt-unifi-release
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Published Home Assistant App image tag (e.g. 0.3.1)"
+        required: true
+        type: string
+      app_version:
+        description: "Upstream doorbell-mqtt-unifi version (defaults to version)"
+        required: false
+        type: string
+        default: ""
+      release_url:
+        description: "Upstream GitHub Release URL (optional)"
+        required: false
+        type: string
+        default: ""
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-release-${{ github.event.client_payload.version || inputs.version }}
+  cancel-in-progress: false
+
+jobs:
+  sync-doorbell-mqtt-unifi:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Resolve release metadata
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          DISPATCH_VERSION: ${{ github.event.client_payload.version }}
+          DISPATCH_APP_VERSION: ${{ github.event.client_payload.app_version }}
+          DISPATCH_IMAGE: ${{ github.event.client_payload.image }}
+          DISPATCH_RELEASE_URL: ${{ github.event.client_payload.release_url }}
+          INPUT_VERSION: ${{ inputs.version }}
+          INPUT_APP_VERSION: ${{ inputs.app_version }}
+          INPUT_RELEASE_URL: ${{ inputs.release_url }}
+        run: |
+          if [ "$EVENT_NAME" = "repository_dispatch" ]; then
+            VERSION="$DISPATCH_VERSION"
+            APP_VERSION="$DISPATCH_APP_VERSION"
+            IMAGE="$DISPATCH_IMAGE"
+            RELEASE_URL="$DISPATCH_RELEASE_URL"
+          else
+            VERSION="$INPUT_VERSION"
+            APP_VERSION="$INPUT_APP_VERSION"
+            IMAGE="ghcr.io/chrishansentech/doorbell-mqtt-unifi-ha"
+            RELEASE_URL="$INPUT_RELEASE_URL"
+          fi
+
+          if [ -z "$VERSION" ]; then
+            echo "::error::Missing version parameter"
+            exit 1
+          fi
+          if [ -z "$APP_VERSION" ]; then
+            APP_VERSION="$VERSION"
+          fi
+          if [ -z "$IMAGE" ]; then
+            IMAGE="ghcr.io/chrishansentech/doorbell-mqtt-unifi-ha"
+          fi
+          if [ -z "$RELEASE_URL" ]; then
+            RELEASE_URL="https://github.com/ChrisHansenTech/doorbell-mqtt-unifi/releases/tag/v${APP_VERSION}"
+          fi
+
+          echo "VERSION=${VERSION}" >> "$GITHUB_ENV"
+          echo "APP_VERSION=${APP_VERSION}" >> "$GITHUB_ENV"
+          echo "IMAGE=${IMAGE}" >> "$GITHUB_ENV"
+          echo "RELEASE_URL=${RELEASE_URL}" >> "$GITHUB_ENV"
+
+      - name: Verify published multi-arch container image exists on GHCR
+        run: |
+          MANIFEST="$(docker buildx imagetools inspect "${IMAGE}:${VERSION}")"
+          echo "$MANIFEST"
+          echo "$MANIFEST" | grep -q "linux/amd64"
+          echo "$MANIFEST" | grep -q "linux/arm64"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Update config.yaml and CHANGELOG.md
+        run: |
+          python3 - <<'PY'
+          import os
+          import re
+          from pathlib import Path
+
+          version = os.environ["VERSION"]
+          app_version = os.environ["APP_VERSION"]
+          release_url = os.environ["RELEASE_URL"]
+
+          cfg_path = Path("doorbell-mqtt-unifi/config.yaml")
+          cfg_text = cfg_path.read_text(encoding="utf-8")
+          new_cfg_text, count = re.subn(
+              r'^(version:\s*")[^"]*(")',
+              rf'\g<1>{version}\g<2>',
+              cfg_text,
+              count=1,
+              flags=re.MULTILINE,
+          )
+          if count != 1:
+              raise SystemExit("Failed to update version field in doorbell-mqtt-unifi/config.yaml")
+          cfg_path.write_text(new_cfg_text, encoding="utf-8")
+
+          cl_path = Path("doorbell-mqtt-unifi/CHANGELOG.md")
+          cl_text = cl_path.read_text(encoding="utf-8")
+          heading = f"## {version}"
+          if heading not in cl_text:
+              entry = (
+                  f"{heading}\n\n"
+                  f"- Updated Doorbell MQTT UniFi Home Assistant App image to `{version}` "
+                  f"(application `v{app_version}`).\n"
+                  f"- Upstream release notes: {release_url}\n\n"
+              )
+              if cl_text.startswith("# Changelog\n"):
+                  rest = cl_text[len("# Changelog\n"):].lstrip("\n")
+                  cl_text = f"# Changelog\n\n{entry}{rest}"
+              else:
+                  cl_text = f"# Changelog\n\n{entry}{cl_text}"
+              cl_path.write_text(cl_text, encoding="utf-8")
+          PY
+
+      - name: Validate updated repository
+        run: python3 scripts/validate_apps.py
+
+      - name: Create Pull Request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if git diff --quiet; then
+            echo "No changes to commit for version ${VERSION}."
+            exit 0
+          fi
+
+          BRANCH="release/doorbell-mqtt-unifi-${VERSION}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add doorbell-mqtt-unifi/config.yaml doorbell-mqtt-unifi/CHANGELOG.md
+          git commit -m "chore(doorbell-mqtt-unifi): bump app version to ${VERSION}"
+          git push --force-with-lease origin "$BRANCH"
+
+          if gh pr view "$BRANCH" >/dev/null 2>&1; then
+            echo "Pull request already exists for ${BRANCH}."
+          else
+            PR_BODY=$(cat <<EOF
+          Automated release sync for **Doorbell MQTT UniFi** \`${VERSION}\` (upstream \`v${APP_VERSION}\`).
+
+          - Verified multi-arch GHCR image \`${IMAGE}:${VERSION}\` (\`linux/amd64\`, \`linux/arm64\`).
+          - Updated \`doorbell-mqtt-unifi/config.yaml\` and \`doorbell-mqtt-unifi/CHANGELOG.md\`.
+          - Validated repository schema, translations, and assets via \`scripts/validate_apps.py\`.
+
+          Upstream release notes: ${RELEASE_URL}
+          EOF
+            )
+            gh pr create \
+              --base main \
+              --head "$BRANCH" \
+              --title "Bump Doorbell MQTT UniFi to ${VERSION}" \
+              --body "$PR_BODY"
+          fi
