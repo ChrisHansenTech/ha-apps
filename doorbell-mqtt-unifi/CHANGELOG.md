@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.3.1-rc.1
+
+Release candidate for manual Home Assistant integration testing of [Issue #75](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi/issues/75).
+
+- Published multi-architecture Home Assistant App image `ghcr.io/chrishansentech/doorbell-mqtt-unifi-ha:0.3.1-rc.1` (`linux/amd64`, `linux/arm64`) wrapping the existing stable `doorbell-mqtt-unifi` `v0.3.0` application binary.
+- Distributed via the `testing` branch (`https://github.com/ChrisHansenTech/ha-apps#testing`) for pre-merge validation in Home Assistant OS / Supervised.
+
 ## 0.3.0
 
 Initial Home Assistant App release wrapping `doorbell-mqtt-unifi` `v0.3.0`.
