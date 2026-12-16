@@ -14,7 +14,7 @@ Home Assistant Apps require the Supervisor:
 | --- | --- | --- |
 | Home Assistant OS (HAOS) | Yes | Recommended |
 | Home Assistant Supervised | Yes | Supported |
-| Home Assistant Container / Core | No (use standalone Docker) | See [standalone Docker instructions](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi#quick-start-docker-recommended) |
+| Home Assistant Container / Core | No (use standalone Docker) | See [standalone Docker instructions](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi#option-2-standalone-docker) |
 
 ### Supported Doorbell Hardware
 
