@@ -1,0 +1,136 @@
+name: Sync Testing Branch
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "*/config.yaml"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Evaluate version gate only without opening a pull request"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-testing
+  cancel-in-progress: false
+
+jobs:
+  sync-testing:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Verify testing branch exists
+        run: |
+          if ! git rev-parse --verify origin/testing >/dev/null 2>&1; then
+            echo "::error::Remote branch 'origin/testing' was not found."
+            exit 1
+          fi
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install PyYAML
+        run: pip install pyyaml
+
+      - name: Evaluate version gate (main vs. testing)
+        id: check
+        run: |
+          python3 scripts/check_testing_sync.py \
+            --main-ref origin/main \
+            --testing-ref origin/testing \
+            --github-output "$GITHUB_OUTPUT" \
+            --summary-file "$GITHUB_STEP_SUMMARY"
+
+      - name: Skip when dry run or sync not needed
+        if: steps.check.outputs.should_sync != 'true' || inputs.dry_run == true
+        run: |
+          echo "Sync skipped (should_sync=${{ steps.check.outputs.should_sync }}, reason=${{ steps.check.outputs.reason }}, dry_run=${{ inputs.dry_run || false }})."
+
+      - name: Prepare non-destructive merge PR targeting testing
+        if: steps.check.outputs.should_sync == 'true' && inputs.dry_run != true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APPS_SUMMARY: ${{ steps.check.outputs.apps_summary }}
+        run: |
+          set -euo pipefail
+
+          if git merge-base --is-ancestor origin/main origin/testing; then
+            echo "origin/main is already merged into origin/testing; nothing to do."
+            exit 0
+          fi
+
+          SYNC_BRANCH="sync/main-into-testing"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          git checkout -B "$SYNC_BRANCH" origin/testing
+
+          if ! git merge --no-ff --no-edit origin/main; then
+            CONFLICTS="$(git diff --name-only --diff-filter=U || true)"
+            git merge --abort || true
+            {
+              echo ""
+              echo "### Manual Conflict Resolution Required"
+              echo ""
+              echo "Automatic merge of \`origin/main\` into \`origin/testing\` encountered conflicts and was aborted safely without modifying \`testing\`."
+              echo ""
+              echo "Conflicting files:"
+              printf '%s\n' "$CONFLICTS" | sed 's/^/- `/; s/$/`/'
+              echo ""
+              echo "Resolve locally using a regular merge commit (never force-push \`testing\`):"
+              echo '```bash'
+              echo "git fetch origin"
+              echo "git checkout -B sync/main-into-testing origin/testing"
+              echo "git merge --no-ff origin/main"
+              echo "# Resolve conflicts, then run: python3 scripts/validate_apps.py"
+              echo "git push -u origin sync/main-into-testing"
+              echo "gh pr create --base testing --head sync/main-into-testing"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "::error::Merge conflicts detected while merging origin/main into origin/testing. See workflow summary for manual resolution steps."
+            exit 1
+          fi
+
+          python3 scripts/validate_apps.py
+          python3 -m unittest discover -s tests -p 'test_*.py' -v
+
+          git push --force-with-lease origin "$SYNC_BRANCH"
+
+          PR_TITLE="Sync stable release from main into testing (${APPS_SUMMARY})"
+          PR_BODY=$(cat <<EOF
+          Automated post-release sync from \`main\` into \`testing\`.
+
+          - Version updates: \`${APPS_SUMMARY}\`
+          - Verified via \`scripts/check_testing_sync.py\` that no App on \`testing\` is ahead of \`main\`.
+          - Merged \`origin/main\` into \`origin/testing\` using a regular merge commit (preserving commit ancestry).
+          - Validated repository schema, translations, assets, and script unit tests.
+
+          > **Merge instruction:** Merge this PR into \`testing\` using a **regular merge commit** (do not squash or rebase) to preserve shared commit ancestry between \`main\` and \`testing\`.
+          EOF
+          )
+
+          if gh pr view "$SYNC_BRANCH" --json state -q '.state' 2>/dev/null | grep -qx "OPEN"; then
+            gh pr edit "$SYNC_BRANCH" --title "$PR_TITLE" --body "$PR_BODY"
+            echo "Updated existing open pull request for ${SYNC_BRANCH}."
+          else
+            gh pr create \
+              --base testing \
+              --head "$SYNC_BRANCH" \
+              --title "$PR_TITLE" \
+              --body "$PR_BODY"
+          fi

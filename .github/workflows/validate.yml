@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+      - testing
 
 permissions:
   contents: read
@@ -27,3 +28,6 @@ jobs:
 
       - name: Validate Home Assistant App repository
         run: python3 scripts/validate_apps.py
+
+      - name: Run repository script unit tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
