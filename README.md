@@ -38,15 +38,44 @@ When a new release is tagged in a source repository (such as `ChrisHansenTech/do
 1. The source repository builds, tests, and publishes the versioned multi-architecture container image to GHCR.
 2. After verifying both `linux/amd64` and `linux/arm64` manifests exist on GHCR, the source workflow sends a `repository_dispatch` event to this repository.
 3. [`.github/workflows/sync-release.yml`](.github/workflows/sync-release.yml) verifies the published GHCR manifest, updates the App's `config.yaml` version and `CHANGELOG.md`, validates all manifests via [`scripts/validate_apps.py`](scripts/validate_apps.py), and opens a pull request against `main`.
+4. After the release PR is merged into `main`, [`.github/workflows/sync-testing.yml`](.github/workflows/sync-testing.yml) compares App versions between `main` and `testing` via [`scripts/check_testing_sync.py`](scripts/check_testing_sync.py):
+   - If `main` has a newer release than `testing` (for example, `0.3.2` over `0.3.2-rc.1` or `0.3.1`), it opens a non-destructive merge pull request targeting `testing`.
+   - If `testing` is already ahead on a newer release candidate (for example, `0.4.0-rc.1` while `0.3.2` lands on `main`), it skips automatically to preserve unreleased work and avoid downgrading `#testing` users.
 
 ## Release Candidate Testing (`#testing` Branch)
 
-This repository preserves a dedicated **`testing`** branch so release candidates can be installed and upgraded in a Home Assistant lab environment without affecting users subscribed to the stable `main` branch:
+This repository preserves a dedicated **`testing`** branch so release candidates can be installed and upgraded in a Home Assistant lab environment without affecting users subscribed to the stable `main` branch.
 
-1. **Publish a multi-arch RC image** in the source repository (for example, `Actions → Home Assistant App Image → Run workflow` with `app_version=0.3.1`, `ha_version=0.3.2-rc.1`, `sync_ha_apps=false`).
-2. **Update the `testing` branch** in this repository (`doorbell-mqtt-unifi/config.yaml` `version` and `CHANGELOG.md`), validate with `python3 scripts/validate_apps.py`, and push to `origin testing` — leaving `main` completely untouched.
-3. **Install or update in a lab Home Assistant instance** using `https://github.com/ChrisHansenTech/ha-apps#testing`. Subsequent RC bumps pushed to `testing` appear through Home Assistant's normal App Store update flow (**Settings → Apps → App Store → ⋮ → Check for updates**).
-4. Once validated, publish the official release tag in the source repository and merge the synchronized release PR into `main`.
+### How `#testing` Updates Work
+
+- **Pre-release testing:** Add `https://github.com/ChrisHansenTech/ha-apps#testing` in Home Assistant (**Settings → Apps → App Store → ⋮ → Repositories**) to install release candidates (e.g., `0.3.2-rc.1`).
+- **Receiving stable releases:** When the corresponding stable release is merged to `main` and synced to `testing` (via a regular merge commit PR), Home Assistant recognizes the stable version as newer than the release candidate (for example, `0.3.2 > 0.3.2-rc.1`) and offers an in-place update through **Settings → Apps → App Store → ⋮ → Check for updates**.
+- **When `testing` is ahead:** If `testing` is already hosting a newer release candidate (for example, `0.4.0-rc.1`), stable patch releases on `main` (such as `0.3.2`) will **not** overwrite or downgrade `testing`.
+
+### Coexistence with the Stable Repository (`main`)
+
+Home Assistant Supervisor generates each repository's slug prefix from the full repository URL, **including** `#testing`. As a result, `https://github.com/ChrisHansenTech/ha-apps` and `https://github.com/ChrisHansenTech/ha-apps#testing` are treated as two distinct repositories with separate `/addon_configs/<slug>` and `/data` storage.
+
+- Both repositories can be added side by side without overwriting each other's files.
+- **Do not run both App instances simultaneously against the same doorbell and MQTT broker using the same `device_instance`**, as they will contend for the same MQTT client ID and availability topic. Stop one instance first, or configure a separate `device_instance` (for example, `ha_test`) on the testing instance.
+
+### Switching from `#testing` to Stable (`main`)
+
+Because `#testing` and `main` have different Supervisor repository slugs, switching channels is a manual migration rather than an in-place repository swap:
+
+1. Note your current App configuration options (especially `device_instance`, `mqtt_prefix`, `presets`, `sfx_presets`, and `default_assets`) and locate your testing files under `/addon_configs/<testing_slug>/`.
+2. **Stop** the `#testing` App so it disconnects cleanly from MQTT.
+3. Add the stable repository (`https://github.com/ChrisHansenTech/ha-apps`) if not already added, install **Doorbell MQTT UniFi** from it, and start it once (or create the directory) so `/addon_configs/<stable_slug>/` exists.
+4. Copy your persistent files from `/addon_configs/<testing_slug>/` to `/addon_configs/<stable_slug>/` (`profiles/`, `sounds/`, `state/last_applied.json`, and optional `certs/`).
+5. Enter the exact same `device_instance` and `mqtt_prefix` in the stable App's **Configuration** tab, save, and start the stable App.
+6. Verify your existing Home Assistant MQTT device and entities reconnect cleanly, then uninstall the `#testing` App and remove `https://github.com/ChrisHansenTech/ha-apps#testing` from Repositories.
+
+### Maintainer Release Candidate Procedure
+
+1. **Publish a multi-arch RC image** in the source repository (for example, `Actions → Home Assistant App Image → Run workflow` with `app_version=0.3.2`, `ha_version=0.3.2-rc.1`, `sync_ha_apps=false`).
+2. **Update the `testing` branch** in this repository (`doorbell-mqtt-unifi/config.yaml` `version` and `CHANGELOG.md`), validate with `python3 scripts/validate_apps.py`, and push to `origin testing` — leaving `main` untouched.
+3. **Validate in a lab Home Assistant instance** subscribed to `https://github.com/ChrisHansenTech/ha-apps#testing`.
+4. Once validated, publish the official release tag in the source repository, merge the synchronized release PR into `main`, and merge the automated `main` → `testing` sync PR (using a regular merge commit, never force-pushing `testing`).
 
 ## License
 
