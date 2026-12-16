@@ -14,7 +14,7 @@ Home Assistant Apps require the Supervisor:
 | --- | --- | --- |
 | Home Assistant OS (HAOS) | Yes | Recommended |
 | Home Assistant Supervised | Yes | Supported |
-| Home Assistant Container / Core | No (use standalone Docker) | See [standalone Docker instructions](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi#quick-start-docker-recommended) |
+| Home Assistant Container / Core | No (use standalone Docker) | See [standalone Docker instructions](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi#option-2-standalone-docker) |
 
 ### Supported Doorbell Hardware
 
@@ -149,7 +149,7 @@ The easiest way to create profiles does **not** require manually writing `profil
 ### Option 2: Install Custom or Example Profiles Manually
 
 1. Create a folder under `profiles/` (for example, `profiles/christmas/`).
-2. Add a valid `profile.json` (`schemaVersion: 1`), a 240×240 sprite-sheet `.png`, and/or a `.ogg`/`.wav` ring sound (see the [Profiles Guide](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi/blob/main/docs/profiles.md) and example profiles in the [main repository](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi)).
+2. Add a valid `profile.json` (`schemaVersion: 1`), a 240×240 sprite-sheet `.png`, and/or a `.ogg`/`.wav` ring sound (see the shared [Profiles Guide](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi/blob/main/docs/profiles.md) for the `profile.json` schema, asset format requirements, and default-asset precedence rules).
 3. Add the preset entry under **Profile Presets** in the Configuration tab, save, and restart the App.
 4. You can also test any folder under `profiles/` without adding it to presets by entering its folder name in the **Custom Directory** text entity in Home Assistant.
 
