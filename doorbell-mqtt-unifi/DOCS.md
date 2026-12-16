@@ -64,7 +64,7 @@ The Home Assistant **Configuration** tab is the **sole source of truth** for app
 | `device_instance` | `"default"` | Logical instance identifier used for MQTT topics, client ID, device name, and unique IDs. Changing this later creates a new device in Home Assistant. |
 | `apply_method` | `"ipc"` | `ipc` (<2s in-memory apply, supports profile validation) or `legacy` (~30s `.conf` patch + process restart). |
 | `log_level` | `"info"` | `debug`, `info`, `warn`, or `error`. |
-| `presets` | `[]` | List of `{ name, directory }` mappings for profile presets. |
+| `presets` | `[{ name: "Christmas", directory: "christmas" }]` | List of `{ name, directory }` mappings for profile presets. Fresh installs include the seeded `Christmas` example preset; upgrades preserve existing user presets (including an empty list). |
 | `sfx_default_volume` | `100` | Global fallback volume (`0`–`100`) for ad-hoc SFX presets. |
 | `sfx_presets` | `[]` | List of `{ name, file, volume? }` mappings for ad-hoc SFX files under `sounds/`. |
 | `default_assets` | disabled | Optional fallback welcome animation and/or ring sound plus virtual `Default` preset. |
@@ -128,11 +128,13 @@ You can manage files in `addon_configs/<slug>/profiles` and `addon_configs/<slug
 - **File Editor**
 - **Advanced SSH & Web Terminal** (browse `/addon_configs/<slug>`)
 
-Startup initialization creates missing `profiles/`, `sounds/`, and `state/` folders and **never overwrites** existing user files.
+Startup initialization creates missing `profiles/`, `sounds/`, and `state/` folders and **never overwrites** existing user files. On a fresh installation (when the App's internal runtime config does not yet exist), it also seeds the built-in `christmas` example profile into `profiles/christmas/` (unless `profiles/christmas/` already exists); restarts, upgrades, and backup restores never recreate deleted example profiles.
 
 ---
 
 ## Managing Profiles & Example Assets
+
+> **Ready-to-Use Example Profile:** Fresh installations automatically seed the `christmas` example profile into `profiles/christmas/` and preconfigure a matching **Christmas** entry under **Profile Presets**, so you can try a custom animation and ring sound immediately from Home Assistant's **Presets** selector. If you later remove the preset or delete `profiles/christmas/`, it will not be recreated on restarts or upgrades.
 
 ### Recommended Profile Creation Workflow (No Manual JSON or Docker Commands)
 
