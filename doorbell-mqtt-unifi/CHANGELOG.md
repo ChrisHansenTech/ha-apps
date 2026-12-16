@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.3.2-rc.1
+
+Release candidate built from `doorbell-mqtt-unifi` `dev` (`e3a06aa`) for live Home Assistant OS and physical G4 Doorbell Pro validation prior to `v0.3.2`.
+
+- Published multi-architecture image `ghcr.io/chrishansentech/doorbell-mqtt-unifi-ha:0.3.2-rc.1` (`linux/amd64`, `linux/arm64`) wrapping `ghcr.io/chrishansentech/doorbell-mqtt-unifi:sha-e3a06aa`.
+- Bundled `profiles/christmas/` into `/defaults/profiles/christmas/` and added atomic, crash-safe first-run seeding when `/data/config.json` does not yet exist (preserving existing user files, upgrades, and deletions).
+- Updated default `options.presets` to include the `Christmas` example preset on fresh installations while preserving existing users' configured presets (including intentionally empty lists) on upgrade.
+- Updated `DOCS.md` to document the seeded `Christmas` example profile, fixed the standalone Docker link anchor, and clarified the shared Profiles Guide link.
+
 ## 0.3.1
 
 Initial official Home Assistant App release for `doorbell-mqtt-unifi` `v0.3.1`.
