@@ -1,13 +1,14 @@
 # Changelog
 
-## 0.3.2-rc.1
+## 0.3.2
 
-Release candidate built from `doorbell-mqtt-unifi` `dev` (`e3a06aa`) for live Home Assistant OS and physical G4 Doorbell Pro validation prior to `v0.3.2`.
+Updated **Doorbell MQTT UniFi** Home Assistant App to `0.3.2` (application `v0.3.2`).
 
-- Published multi-architecture image `ghcr.io/chrishansentech/doorbell-mqtt-unifi-ha:0.3.2-rc.1` (`linux/amd64`, `linux/arm64`) wrapping `ghcr.io/chrishansentech/doorbell-mqtt-unifi:sha-e3a06aa`.
-- Bundled `profiles/christmas/` into `/defaults/profiles/christmas/` and added atomic, crash-safe first-run seeding when `/data/config.json` does not yet exist (preserving existing user files, upgrades, and deletions).
-- Updated default `options.presets` to include the `Christmas` example preset on fresh installations while preserving existing users' configured presets (including intentionally empty lists) on upgrade.
-- Updated `DOCS.md` to document the seeded `Christmas` example profile, fixed the standalone Docker link anchor, and clarified the shared Profiles Guide link.
+- **Default Christmas example profile & preset on fresh installs:** Bundled `profiles/christmas/` into `/defaults/profiles/christmas/` with crash-safe first-run seeding into `/addon_configs/<slug>/profiles/christmas/` and a preconfigured `Christmas` preset for fresh installations.
+- **Upgrade & deletion preservation:** Existing installations preserve all configured options (including custom presets or an intentionally empty `presets: []` list), custom files, and deleted example profiles across restarts, upgrades, and Home Assistant backup restores.
+- **Visual demonstrations & setup guides:** Embedded updated screenshots of the physical doorbell, discovered Home Assistant MQTT device/entities, and App Configuration UI, and linked the step-by-step Home Assistant App and Standalone Docker setup guides.
+- **Security & operational clarity:** Expanded UniFi Protect Recovery Code security and `ERROR_SSH_CONNECTION_FAILED` (`3001`) troubleshooting guidance, added warnings against running Standalone Docker and the Home Assistant App simultaneously for the same doorbell, and fixed documentation links.
+- Upstream release notes: https://github.com/ChrisHansenTech/doorbell-mqtt-unifi/releases/tag/v0.3.2
 
 ## 0.3.1
 

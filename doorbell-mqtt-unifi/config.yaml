@@ -1,5 +1,5 @@
 name: "Doorbell MQTT UniFi"
-version: "0.3.2-rc.1"
+version: "0.3.2"
 slug: "doorbell_mqtt_unifi"
 description: "Local-only MQTT bridge for UniFi Protect G4 Doorbell Pro animations, sounds, and ad-hoc SFX"
 url: "https://github.com/ChrisHansenTech/doorbell-mqtt-unifi"
