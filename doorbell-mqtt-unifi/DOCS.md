@@ -14,7 +14,7 @@ Home Assistant Apps require the Supervisor:
 | --- | --- | --- |
 | Home Assistant OS (HAOS) | Yes | Recommended |
 | Home Assistant Supervised | Yes | Supported |
-| Home Assistant Container / Core | No (use standalone Docker) | See [standalone Docker instructions](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi#option-2-standalone-docker) |
+| Home Assistant Container / Core | No (use standalone Docker) | See [standalone Docker instructions](https://github.com/ChrisHansenTech/doorbell-mqtt-unifi#option-2-standalone-docker) or the [Full Standalone Docker Setup Guide](https://chrishansen.tech/posts/doorbell-mqtt-unifi-full-setup/) |
 
 ### Supported Doorbell Hardware
 
@@ -28,13 +28,19 @@ Home Assistant Apps require the Supervisor:
 1. **MQTT Broker & Integration**:
    - **Recommended:** Install and start the official **Mosquitto broker** App and enable the Home Assistant **MQTT** integration. This App will automatically discover the broker through the Supervisor.
    - **Alternative:** Any reachable external MQTT broker (disable **Automatic MQTT Broker Discovery** and enter your broker details).
-2. **Doorbell SSH Enabled & Recovery Code**:
-   - In UniFi Protect, enable SSH for the doorbell and note your **Recovery Code** (**UniFi Protect → Settings → System → Advanced → Recovery Code**).
+2. **Doorbell SSH Enabled & UniFi Protect Recovery Code**:
+   - The App connects locally to your G4 Doorbell Pro over **SSH/SCP** (TCP port `22`, default user `ubnt`) to upload animations and sounds, apply IPC/legacy updates, download active assets, validate profiles, and play ad-hoc SFX. UniFi Protect uses your **Recovery Code** as the SSH password for the doorbell's `ubnt` account.
+   - In UniFi Protect, enable SSH for the doorbell and copy your **Recovery Code** from **UniFi Protect → Settings → System → Advanced → Recovery Code**.
    - Ensure your Home Assistant host can reach the doorbell on TCP port `22` (check firewall/VLAN rules if your cameras are on an isolated IoT VLAN).
+   - **Security Warning:** Treat your Recovery Code as a sensitive password — it grants local SSH access to UniFi Protect devices. **Never** share it in screenshots, logs, GitHub issues, forum posts, or public configuration files.
 
 ---
 
 ## Initial Setup
+
+*(For a full visual walkthrough, see the [Home Assistant App Setup Guide](https://chrishansen.tech/posts/doorbell-mqtt-unifi-home-assistant-app-setup/).)*
+
+> **Warning — Do Not Run Alongside Standalone Docker for the Same Doorbell:** If you previously ran the standalone Docker container, **stop it before starting this App** (see [Migrating from Standalone Docker](#migrating-from-standalone-docker)). Running both simultaneously with the same `device_instance` / `mqtt_prefix` causes MQTT client ID and availability conflicts, and pointing two instances at the same physical doorbell overwrites active profiles and causes **Profile Validation** `mismatch` results.
 
 1. Open the **Configuration** tab for **Doorbell MQTT UniFi**.
 2. Set the required fields:
@@ -48,11 +54,19 @@ Home Assistant Apps require the Supervisor:
 6. Navigate to **Settings → Devices & Services → MQTT** — the device **UniFi Doorbell MQTT Service** (or **UniFi Doorbell MQTT Service (\<Instance\>)**) will appear automatically.
 7. Press the **Test Config** button entity in Home Assistant to verify SSH connectivity and asset upload to the doorbell.
 
+<img src="https://raw.githubusercontent.com/ChrisHansenTech/doorbell-mqtt-unifi/main/docs/images/ha-mqtt-device.webp" alt="Home Assistant MQTT device page for UniFi Doorbell MQTT Service showing Asset download, SFX presets, Last applied profile, Custom directory, Presets, Reapply last profile, Test config, Validate profile, Last asset download, Last error, Profile validation, and Status entities" width="640" />
+
+*Discovered Home Assistant MQTT device and entities after successful setup.*
+
 ---
 
 ## Configuration Reference
 
 The Home Assistant **Configuration** tab is the **sole source of truth** for application settings. You do not need to edit any `config.json` file manually; the App generates its internal runtime configuration on startup and keeps secrets exclusively in process memory/environment variables.
+
+<img src="https://raw.githubusercontent.com/ChrisHansenTech/doorbell-mqtt-unifi/main/docs/images/ha-app-config.webp" alt="Home Assistant App Configuration tab for Doorbell MQTT UniFi showing masked UniFi Protect Recovery Code, automatic MQTT broker discovery, IPC apply method, and Profile Presets" width="420" />
+
+*Home Assistant App Configuration tab with masked credentials, automatic MQTT discovery, and profile preset management.*
 
 ### Core Options
 
@@ -227,9 +241,13 @@ The Mosquitto broker App is not installed or not running. Either install and sta
 When using a self-signed or private CA, copy the CA certificate to `/ssl/ca.crt` or `/addon_configs/<slug>/certs/ca.crt`, set `mqtt_cafile` to `/ssl/ca.crt` or `/config/certs/ca.crt`, save, and restart.
 
 ### SSH connection timeout or authentication failed (`ERROR_SSH_CONNECTION_FAILED` / `ERROR_SSH_CONNECTION_TIMEOUT`)
-- Confirm the doorbell IP address is reachable from the Home Assistant host on **TCP port 22**.
-- Verify SSH is enabled on the doorbell and your UniFi Protect Recovery Code has no stray spaces.
-- Check inter-VLAN firewall rules if Home Assistant and UniFi Protect cameras are on different VLANs — silently dropped TCP packets time out after **10 seconds** and report `ERROR_SSH_CONNECTION_TIMEOUT` (`3003`).
+- **Authentication failed (`ERROR_SSH_CONNECTION_FAILED` `3001`: `SSH authentication failed` / log `Authentication failed for user 'ubnt'`):**
+  - Re-copy your **Recovery Code** from **UniFi Protect → Settings → System → Advanced → Recovery Code** and verify there are no stray leading or trailing spaces (the App preserves password characters verbatim).
+  - Confirm SSH is enabled on the doorbell and that `doorbell_username` is `ubnt` (unless intentionally customized).
+  - Re-enter **UniFi Protect Recovery Code** in the **Configuration** tab, click **Save**, **Restart** the App, and press **Test Config** in Home Assistant.
+- **Connection refused or timeout (`ERROR_SSH_CONNECTION_FAILED` `3001` / `ERROR_SSH_CONNECTION_TIMEOUT` `3003`):**
+  - Confirm the doorbell IP address is reachable from the Home Assistant host on **TCP port 22**.
+  - Check inter-VLAN firewall rules if Home Assistant and UniFi Protect cameras are on different VLANs — silently dropped TCP packets time out after **10 seconds** and report `ERROR_SSH_CONNECTION_TIMEOUT` (`3003`).
 
 ### Cannot see `/addon_configs/<slug>` over Samba
 Open the **Samba Share** App configuration and confirm `addon_configs` is listed under `enabled_shares`, then restart Samba Share.
