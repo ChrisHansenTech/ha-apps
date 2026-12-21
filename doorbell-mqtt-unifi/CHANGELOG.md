@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.2
+
+- Updated Doorbell MQTT UniFi Home Assistant App image to `0.3.2` (application `v0.3.2`).
+- Upstream release notes: https://github.com/ChrisHansenTech/doorbell-mqtt-unifi/releases/tag/v0.3.2
+
 ## 0.3.1
 
 Initial official Home Assistant App release for `doorbell-mqtt-unifi` `v0.3.1`.
