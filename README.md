@@ -4,6 +4,10 @@ Official Home Assistant App repository for projects maintained by [ChrisHansenTe
 
 [![Open your Home Assistant instance and show the add add-on repository dialog with a specific repository URL pre-filled.](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FChrisHansenTech%2Fha-apps)
 
+![UniFi Protect G4 Doorbell Pro displaying a custom welcome animation alongside Home Assistant MQTT device controls and profile validation status](https://raw.githubusercontent.com/ChrisHansenTech/doorbell-mqtt-unifi/main/docs/images/doorbell-ha-demo.webp)
+
+*Doorbell MQTT UniFi: physical UniFi Protect G4 Doorbell Pro displaying a custom animation alongside its discovered Home Assistant MQTT device and profile controls.*
+
 ## Available Apps
 
 | App | Description | Supported Architectures | Source Repository |
@@ -26,6 +30,8 @@ Official Home Assistant App repository for projects maintained by [ChrisHansenTe
 2. Click the three-dots menu (`⋮`) in the top-right corner and select **Repositories**.
 3. Paste `https://github.com/ChrisHansenTech/ha-apps` and click **Add**.
 4. Close the dialog, refresh the App Store, and install the desired App.
+
+For a complete step-by-step walkthrough for **Doorbell MQTT UniFi**, see the [Home Assistant App Setup Guide](https://chrishansen.tech/posts/doorbell-mqtt-unifi-home-assistant-app-setup/).
 
 ## Repository Architecture
 
