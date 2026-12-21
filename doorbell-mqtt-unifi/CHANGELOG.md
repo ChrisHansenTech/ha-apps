@@ -2,7 +2,12 @@
 
 ## 0.3.2
 
-- Updated Doorbell MQTT UniFi Home Assistant App image to `0.3.2` (application `v0.3.2`).
+Updated **Doorbell MQTT UniFi** Home Assistant App to `0.3.2` (application `v0.3.2`).
+
+- **Default Christmas example profile & preset on fresh installs:** Bundled `profiles/christmas/` into `/defaults/profiles/christmas/` with crash-safe first-run seeding into `/addon_configs/<slug>/profiles/christmas/` and a preconfigured `Christmas` preset for fresh installations.
+- **Upgrade & deletion preservation:** Existing installations preserve all configured options (including custom presets or an intentionally empty `presets: []` list), custom files, and deleted example profiles across restarts, upgrades, and Home Assistant backup restores.
+- **Visual demonstrations & setup guides:** Embedded updated screenshots of the physical doorbell, discovered Home Assistant MQTT device/entities, and App Configuration UI, and linked the step-by-step Home Assistant App and Standalone Docker setup guides.
+- **Security & operational clarity:** Expanded UniFi Protect Recovery Code security and `ERROR_SSH_CONNECTION_FAILED` (`3001`) troubleshooting guidance, added warnings against running Standalone Docker and the Home Assistant App simultaneously for the same doorbell, and fixed documentation links.
 - Upstream release notes: https://github.com/ChrisHansenTech/doorbell-mqtt-unifi/releases/tag/v0.3.2
 
 ## 0.3.1
